@@ -6,20 +6,25 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Downloading source code'
                 checkout scm
             }
         }
 
-        stage('Build and Test') {
+        stage('Build') {
             steps {
-                sh './mvnw clean verify'
+                sh './mvnw clean compile'
             }
         }
 
-        stage('Docker Build') {
+        stage('Test') {
             steps {
-                sh 'docker build -t employee-api:latest .'
+                sh './mvnw test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh './mvnw package -DskipTests'
             }
         }
     }
