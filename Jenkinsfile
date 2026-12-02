@@ -7,7 +7,7 @@ pipeline {
         SPRING_DATASOURCE_USERNAME = 'satish'
         SPRING_DATASOURCE_PASSWORD = ''
 
-        DOCKER_IMAGE = 'your-dockerhub-username/employee-api'
+        DOCKER_IMAGE = 'satishp1/employee-api'
     }
 
     stages {
