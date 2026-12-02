@@ -6,6 +6,8 @@ pipeline {
         SPRING_DATASOURCE_URL = 'jdbc:postgresql://host.docker.internal:5432/employee_db'
         SPRING_DATASOURCE_USERNAME = 'satish'
         SPRING_DATASOURCE_PASSWORD = ''
+
+        DOCKER_IMAGE = 'your-dockerhub-username/employee-api'
     }
 
     stages {
@@ -32,20 +34,24 @@ pipeline {
                 sh './mvnw package -DskipTests'
             }
         }
+
         stage('Docker Build') {
-    steps {
-        sh '''
-            docker build -t employee-api:1.0 .
-        '''
-    }
-}
-stage('Docker Hub Push') {
+            steps {
+                sh '''
+                    docker build \
+                        -t "$DOCKER_IMAGE:$BUILD_NUMBER" \
+                        -t "$DOCKER_IMAGE:latest" .
+                '''
+            }
+        }
+
+        stage('Docker Hub Push') {
             steps {
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'satishp1',
-                        passwordVariable: ''
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
                     )
                 ]) {
                     sh '''
@@ -71,7 +77,5 @@ stage('Docker Hub Push') {
         failure {
             echo 'Pipeline failed. Check Console Output.'
         }
-    }
-}
     }
 }
