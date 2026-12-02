@@ -32,5 +32,12 @@ pipeline {
                 sh './mvnw package -DskipTests'
             }
         }
+        stage('Docker Build') {
+    steps {
+        sh '''
+            docker build -t employee-api:1.0 .
+        '''
+    }
+}
     }
 }
