@@ -2,8 +2,13 @@
 pipeline {
     agent any
 
-    stages {
+    environment {
+        SPRING_DATASOURCE_URL = 'jdbc:postgresql://host.docker.internal:5432/employee_db'
+        SPRING_DATASOURCE_USERNAME = 'satish'
+        SPRING_DATASOURCE_PASSWORD = ''
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 checkout scm
