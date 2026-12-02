@@ -14,6 +14,6 @@ public class HelloController {
     
     @GetMapping("/api/welcome")
     public String sayWelocme() {
-    	return "welcome to the first prgram";
+    	return "welcome to the first program";
     }
 }
