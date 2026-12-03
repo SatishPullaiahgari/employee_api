@@ -35,15 +35,30 @@ pipeline {
             }
         }
 
-stage('Docker Build') {
+stage('Docker Build and Push') {
     steps {
-        sh '''
-            docker buildx build \
-                --platform linux/amd64 \
-                -t "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                -t "$DOCKER_IMAGE:latest" \
-                --push .
-        '''
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-creds',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_TOKEN'
+            )
+        ]) {
+            sh '''
+                set +x
+
+                echo "$DOCKER_TOKEN" | docker login \
+                    -u "$DOCKER_USER" --password-stdin
+
+                docker buildx build \
+                    --platform linux/amd64 \
+                    -t "$DOCKER_IMAGE:$BUILD_NUMBER" \
+                    -t "$DOCKER_IMAGE:latest" \
+                    --push .
+
+                docker logout
+            '''
+        }
     }
 }
 
